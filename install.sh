@@ -11,7 +11,7 @@ APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 UNITS="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 AUTOSTART="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
 BIN="$HOME/.local/bin"
-MODEL=moonshine-base; SERVICE=1; SHORTCUT='Meta+H'; MODELS=1
+MODEL=parakeet; SERVICE=1; SHORTCUT='Meta+H'; MODELS=1
 while [ $# -gt 0 ]; do case "$1" in
   --model) MODEL="$2"; shift;; --no-service) SERVICE=0;; --no-shortcut) SHORTCUT='';; --shortcut) SHORTCUT="$2"; shift;;
   --no-models) MODELS=0;; -h|--help) sed -n 2,5p "$0"; exit 0;; *) echo "unknown option $1" >&2; exit 2;; esac; shift; done
@@ -31,6 +31,7 @@ say "Python environment -> $DATA/venv (pip, inside your home folder)"
 [ -x "$DATA/venv/bin/python" ] || python3 -m venv "$DATA/venv"
 "$DATA/venv/bin/python" -m pip install -q --upgrade pip
 "$DATA/venv/bin/python" -m pip install -q -r "$DATA/data/requirements.txt"
+"$DATA/venv/bin/python" -c 'import numpy, sherpa_onnx, onnxruntime, faster_whisper' || { echo "Python packages did not install." >&2; exit 1; }
 
 if [ "$MODELS" = 1 ]; then say "Speech model: $MODEL"; "$DATA/bin/voice-typing-models" install "$MODEL"; fi
 
@@ -78,8 +79,6 @@ if [ -n "$SHORTCUT" ]; then
   say "KDE global shortcut: $SHORTCUT (System Settings > Shortcuts > Voice Typing to change it)"
   kwriteconfig6 --file kglobalshortcutsrc --group services --group "$APP.desktop" --key _launch "$SHORTCUT"
   kbuildsycoca6 >/dev/null 2>&1 || true
-  # tell the running kglobalaccel (inside KWin) about it right away; it also picks it up at the next login
-  qdbus6 org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel.blockGlobalShortcuts false >/dev/null 2>&1 || true
 fi
 
 if [ "$SERVICE" = 1 ]; then

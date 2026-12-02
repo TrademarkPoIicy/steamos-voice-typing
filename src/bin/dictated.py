@@ -11,7 +11,7 @@ import audiofx
 import customization
 N = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = 'steamos-voice-typing'
-CFG = {'backend': 'sherpa', 'model': 'moonshine-base', 'device': 'cpu',
+CFG = {'backend': 'sherpa', 'model': 'parakeet', 'device': 'cpu',
        'typing_method': 'auto',        # 'auto' | 'uinput' (built-in virtual keyboard) | 'ydotool' | 'xdotool' (X11 only) | 'clipboard' (copy + Ctrl+V)
        'hotkey_listener': 'auto',      # Game Mode hotkey: 'auto' (only when Plasma is not running) | 'always' | 'off'
        'gamemode_hotkey': 'Meta+H',
@@ -40,7 +40,7 @@ def persist_cfg(**kw):
 # ---------------- CPU only: the Vulkan GPU engine of gnome-voice-typing needs a compiler, which SteamOS does not ship ----------------
 FALLBACK = ('sherpa', 'moonshine-base')
 EQUIV = {}
-DEFAULTS = {'gpu': 'moonshine-base', 'cpu': 'moonshine-base'}  # Deck default: Moonshine base (fast on the 4-core APU); Parakeet is more accurate but slower
+DEFAULTS = {'gpu': 'parakeet', 'cpu': 'parakeet'}  # Deck default: Parakeet (punctuation + capitals, ~0.4 s per 3 s phrase on the 4-core APU); Moonshine base is lighter on RAM
 DEVNAME = {'gpu': 'Graphics card', 'cpu': 'Processor'}
 def dev_of(e): return 'cpu'
 ASR_LOCK = threading.Lock()
@@ -313,6 +313,8 @@ class Daemon:
         self.cur_id = CFG['model']; self.switch = {'status': 'idle', 'target': '', 'msg': ''}; self.switched_until = 0
         self.mseq = 0; self.dev_note = ''; self.set_extra_model(self.cur_id); self.write_models()
         threading.Thread(target=self.load_asr, daemon=True).start()
+        # create the virtual keyboard now: KWin/gamescope need a moment to adopt a new input device, and a lazily created one lost the first phrase in testing
+        threading.Thread(target=lambda: CFG.get('typing_method', 'auto') in ('auto', 'uinput') and self.typer.uinput_ready(), daemon=True).start()
         threading.Thread(target=self.worker, daemon=True).start()
         threading.Thread(target=self.housekeeping, daemon=True).start()
 
@@ -502,7 +504,7 @@ class Daemon:
             elif c == 'pause': self.pause()
             elif c == 'resume': self.start(self.sess or Session())
             elif c == 'close': self.close()
-            elif c == 'testwav' and DRY:
+            elif c == 'testwav' and (DRY or os.environ.get('GVT_ALLOW_TESTWAV') == '1'):   # developer test: feed a WAV instead of the mic
                 self.start(Session(src=msg['path'], prefix=msg.get('prefix', ''), enter=bool(msg.get('enter')), oneshot=True))
             elif c == 'quit':
                 self.close()

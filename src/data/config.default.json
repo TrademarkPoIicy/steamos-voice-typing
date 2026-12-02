@@ -1,6 +1,6 @@
 {
   "backend": "sherpa",
-  "model": "moonshine-base",
+  "model": "parakeet",
   "device": "cpu",
   "sounds": true,
   "end_silence": 0.7,

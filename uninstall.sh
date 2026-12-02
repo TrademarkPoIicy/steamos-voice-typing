@@ -10,6 +10,7 @@ kwriteconfig6 --file kglobalshortcutsrc --group services --group "$APP.desktop" 
 rm -f "${XDG_DATA_HOME:-$HOME/.local/share}/applications/$APP.desktop" "${XDG_DATA_HOME:-$HOME/.local/share}/applications/$APP-settings.desktop" \
       "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/$APP-tray.desktop" "$HOME/.local/bin/voice-typing" "$HOME/.local/bin/voice-typing-models"
 kbuildsycoca6 >/dev/null 2>&1
+qdbus6 org.kde.kglobalaccel /component/steamos_voice_typing_desktop org.kde.kglobalaccel.Component.cleanUp >/dev/null 2>&1
 [ "${1:-}" = --keep-config ] || rm -rf "$CONF" "${XDG_STATE_HOME:-$HOME/.local/state}/$APP"
 rm -rf "$DATA"
 echo "steamos-voice-typing removed."

@@ -31,20 +31,24 @@ def parse_combo(s):
         k = KEYNAMES.get(part.lower())
         if k is None: raise ValueError('unknown key %r in %r' % (part, s))
         out.append(k)
+    mods = set(out[:-1])
+    if KEY_LEFTCTRL in mods and KEY_LEFTALT in mods and out and (59 <= out[-1] <= 68 or out[-1] in (87, 88, KEY_BACKSPACE)):
+        raise ValueError('%s switches the Linux console (VT) or kills the session; choose another combo' % s)
     return out
 
 def available(): return os.access('/dev/uinput', os.W_OK)
 
 class Keyboard:
-    def __init__(self, key_delay_ms=6):
+    def __init__(self, key_delay_ms=6, name=NAME):
         self.delay = max(0, key_delay_ms) / 1000.0
         self.fd = os.open('/dev/uinput', os.O_WRONLY | os.O_NONBLOCK)
         fcntl.ioctl(self.fd, UI_SET_EVBIT, EV_KEY)
-        for k in range(1, 249): fcntl.ioctl(self.fd, UI_SET_KEYBIT, k)
+        # only ordinary keyboard keys: no power/sleep/suspend keys, so logind never treats this device as a power button
+        for k in list(range(1, 89)) + [KEY_INSERT, 102, 107, 119, 99, 139, 97, 100, 125, 126] + list(range(183, 195)): fcntl.ioctl(self.fd, UI_SET_KEYBIT, k)
         # legacy struct uinput_user_dev: name[80], input_id (bustype=BUS_VIRTUAL 0x06, vendor, product, version), ff_effects_max, 4 x 64 abs ints
-        os.write(self.fd, struct.pack('80sHHHHi', NAME, 0x06, 0x1209, 0x5654, 1, 0) + b'\0' * (4 * 64 * 4))
+        os.write(self.fd, struct.pack('80sHHHHi', name, 0x06, 0x1209, 0x5654, 1, 0) + b'\0' * (4 * 64 * 4))
         fcntl.ioctl(self.fd, UI_DEV_CREATE)
-        time.sleep(0.4)          # give the compositor (KWin / gamescope) time to pick up the new keyboard before the first key
+        time.sleep(1.0)          # give the compositor (KWin / gamescope) time to pick up the new keyboard before the first key
 
     def _ev(self, typ, code, val):
         t = time.time()
