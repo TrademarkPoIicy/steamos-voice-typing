@@ -1,0 +1,65 @@
+[
+ {
+  "id": "moonshine-base",
+  "backend": "sherpa",
+  "name": "Moonshine base",
+  "label": "Fastest, good accuracy",
+  "speed": "~0.1 s",
+  "impact": "Heavy",
+  "impact_detail": "Uses the processor (many cores) in short bursts while transcribing, idle otherwise · ~410 MB RAM"
+ },
+ {
+  "id": "parakeet",
+  "backend": "sherpa",
+  "name": "Parakeet-TDT 0.6B",
+  "label": "Best accuracy, very fast",
+  "speed": "~0.15 s",
+  "impact": "Heavy",
+  "impact_detail": "Uses the processor (many cores) in short bursts while transcribing, idle otherwise · ~1.1 GB RAM"
+ },
+ {
+  "id": "moonshine-tiny",
+  "backend": "sherpa",
+  "name": "Moonshine tiny",
+  "label": "Instant, lower accuracy",
+  "speed": "~0.05 s",
+  "impact": "Heavy",
+  "impact_detail": "Uses the processor (many cores) in short bursts while transcribing, idle otherwise · ~220 MB RAM"
+ },
+ {
+  "id": "tiny.en",
+  "backend": "ct2",
+  "name": "Whisper tiny.en",
+  "label": "Instant, lowest accuracy",
+  "speed": "~0.15 s",
+  "impact": "Medium",
+  "impact_detail": "Uses the processor (many cores) in short bursts while transcribing, idle otherwise · ~230 MB RAM"
+ },
+ {
+  "id": "base.en",
+  "backend": "ct2",
+  "name": "Whisper base.en",
+  "label": "Fast, fair accuracy",
+  "speed": "~0.25 s",
+  "impact": "Medium",
+  "impact_detail": "Uses the processor (many cores) in short bursts while transcribing, idle otherwise · ~270 MB RAM"
+ },
+ {
+  "id": "distil-small.en",
+  "backend": "ct2",
+  "name": "Whisper distil-small.en",
+  "label": "Balanced, distilled",
+  "speed": "~0.55 s",
+  "impact": "Medium",
+  "impact_detail": "Uses the processor (many cores) in short bursts while transcribing, idle otherwise · ~420 MB RAM"
+ },
+ {
+  "id": "small.en",
+  "backend": "ct2",
+  "name": "Whisper small.en",
+  "label": "Balanced",
+  "speed": "~0.65 s",
+  "impact": "Medium",
+  "impact_detail": "Uses the processor (many cores) in short bursts while transcribing, idle otherwise · ~500 MB RAM"
+ }
+]

@@ -1,0 +1,21 @@
+{
+  "backend": "sherpa",
+  "model": "moonshine-base",
+  "device": "cpu",
+  "sounds": true,
+  "end_silence": 0.7,
+  "auto_pause_seconds": 60,
+  "auto_close_paused_seconds": 300,
+  "ydotool_key_delay_ms": 6,
+  "mic": "",
+  "punctuation": "model",
+  "capitalization": "model",
+  "spoken_punctuation": false,
+  "trailing_space": true,
+  "vocabulary": [],
+  "developer_logging": false,
+  "typing_method": "auto",
+  "hotkey_listener": "auto",
+  "gamemode_hotkey": "Meta+H",
+  "osd": true
+}

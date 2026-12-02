@@ -1,0 +1,5 @@
+numpy
+sherpa-onnx
+# optional: Silero voice detection and the Whisper (CTranslate2) models
+onnxruntime
+faster-whisper
